@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Rug Pull Detector AI</title>
+<meta name="description" content="A fast AI security layer that helps users and developers quickly evaluate token contracts before interacting with them."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg-0:#05070a;--bg-1:#0a0e17;--bg-2:#0f1520;--bg-3:#141c2b;--bg-4:#1a2436;
+--border-1:#1e293b;--border-2:#2a3a52;--border-focus:#3b82f6;
+--text-0:#f8fafc;--text-1:#e2e8f0;--text-2:#94a3b8;--text-3:#64748b;--text-4:#475569;
+--accent:#3b82f6;--accent-dim:rgba(59,130,246,.12);--accent-glow:rgba(59,130,246,.25);
+--green:#22c55e;--green-dim:rgba(34,197,94,.1);--green-border:rgba(34,197,94,.3);
+--yellow:#eab308;--yellow-dim:rgba(234,179,8,.1);--yellow-border:rgba(234,179,8,.3);
+--red:#ef4444;--red-dim:rgba(239,68,68,.1);--red-border:rgba(239,68,68,.3);
+--orange:#f97316;--orange-dim:rgba(249,115,22,.1);
+--cyan:#06b6d4;--cyan-dim:rgba(6,182,212,.1);
+--purple:#a855f7;--purple-dim:rgba(168,85,247,.1);
+--r:10px;--r-lg:14px;--r-xl:18px;
+--font-sans:'Inter',system-ui,-apple-system,sans-serif;
+--font-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg-0);color:var(--text-1);min-height:100vh;overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* BG effects */
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(59,130,246,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.03) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 70% 50% at 50% 20%,#000 30%,transparent 100%)}
+.bg-glow-1{position:fixed;top:-200px;left:30%;width:600px;height:500px;background:radial-gradient(circle,rgba(59,130,246,.06) 0%,transparent 70%);z-index:0;pointer-events:none}
+.bg-glow-2{position:fixed;bottom:-200px;right:20%;width:500px;height:400px;background:radial-gradient(circle,rgba(168,85,247,.04) 0%,transparent 70%);z-index:0;pointer-events:none}
+
+.app{position:relative;z-index:1;max-width:840px;margin:0 auto;padding:32px 20px 80px}
+
+/* ── NAV ── */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:40px;border-bottom:1px solid var(--border-1)}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff}
+.nav-name{font-size:15px;font-weight:700;color:var(--text-0);letter-spacing:-.02em}
+.nav-tag{font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-dim);padding:3px 8px;border-radius:99px;border:1px solid rgba(59,130,246,.15)}
+.nav-links{display:flex;gap:6px}
+.nav-link{padding:7px 14px;font-size:13px;font-weight:500;color:var(--text-3);background:transparent;border:1px solid transparent;border-radius:var(--r);cursor:pointer;transition:all .2s;font-family:var(--font-sans)}
+.nav-link:hover{color:var(--text-1);background:var(--bg-3);border-color:var(--border-1)}
+.nav-link.active{color:var(--accent);background:var(--accent-dim);border-color:rgba(59,130,246,.2)}
+
+/* ── HEADER ── */
+.header{text-align:center;margin-bottom:44px}
+.header-status{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;background:var(--green-dim);border:1px solid var(--green-border);border-radius:99px;font-size:12px;font-weight:600;color:var(--green);letter-spacing:.04em;text-transform:uppercase;margin-bottom:20px;font-family:var(--font-mono)}
+.status-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.header h1{font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:12px;color:var(--text-0)}
+.header h1 .gradient{background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:16px;color:var(--text-2);max-width:520px;margin:0 auto;line-height:1.6}
+.header-stats{display:flex;justify-content:center;gap:32px;margin-top:24px}
+.header-stat{text-align:center}
+.header-stat-value{font-size:20px;font-weight:700;color:var(--text-0);font-family:var(--font-mono)}
+.header-stat-label{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ── INPUT PANEL ── */
+.panel{background:var(--bg-2);border:1px solid var(--border-1);border-radius:var(--r-xl);overflow:hidden;margin-bottom:16px;transition:border-color .3s,box-shadow .3s}
+.panel:focus-within{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-dim)}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border-1);background:var(--bg-3)}
+.panel-title{font-size:13px;font-weight:600;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.panel-title svg{width:16px;height:16px;stroke:var(--text-3)}
+.panel-badge{font-size:11px;font-weight:500;color:var(--text-3);font-family:var(--font-mono)}
+textarea#contractInput{width:100%;min-height:160px;padding:20px;background:transparent;border:none;color:var(--text-0);font-family:var(--font-mono);font-size:13px;line-height:1.7;resize:vertical;outline:none}
+textarea#contractInput::placeholder{color:var(--text-4)}
+.input-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--border-1);background:rgba(0,0,0,.15)}
+.char-count{font-family:var(--font-mono);font-size:11px;color:var(--text-4)}
+.input-hint{font-size:11px;color:var(--text-4)}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border:none;border-radius:var(--r);font-family:var(--font-sans);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;outline:none;white-space:nowrap}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn-primary{flex:1;min-width:180px;background:linear-gradient(135deg,var(--accent),#2563eb);color:#fff;box-shadow:0 2px 16px rgba(59,130,246,.25)}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 24px rgba(59,130,246,.35)}
+.btn-primary:active:not(:disabled){transform:translateY(0)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-ghost{background:var(--bg-3);color:var(--text-2);border:1px solid var(--border-1)}
+.btn-ghost:hover:not(:disabled){background:var(--bg-4);color:var(--text-1);border-color:var(--border-2)}
+.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+.btn-accent{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(168,85,247,.2)}
+.btn-accent:hover{background:rgba(168,85,247,.18)}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.btn-green:hover{background:rgba(34,197,94,.18)}
+
+/* ── EXAMPLES ── */
+.examples{display:flex;gap:8px;margin-bottom:36px;flex-wrap:wrap}
+.example-chip{padding:7px 14px;background:var(--bg-3);border:1px solid var(--border-1);border-radius:99px;font-size:12px;font-weight:500;color:var(--text-3);cursor:pointer;transition:all .25s;font-family:var(--font-sans)}
+.example-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* ── LOADING ── */
+.loader{display:none;padding:60px 20px;text-align:center}
+.loader.visible{display:block}
+.scanner{position:relative;width:100px;height:100px;margin:0 auto 24px}
+.scanner-ring{position:absolute;inset:0;border:2px solid var(--border-1);border-radius:50%}
+.scanner-ring:nth-child(1){border-top-color:var(--accent);animation:spin 1s linear infinite}
+.scanner-ring:nth-child(2){inset:10px;border-right-color:var(--purple);animation:spin 1.6s linear infinite reverse}
+.scanner-ring:nth-child(3){inset:20px;border-bottom-color:var(--cyan);animation:spin 2.2s linear infinite}
+.scanner-core{position:absolute;inset:28px;display:flex;align-items:center;justify-content:center;font-size:24px;animation:pulse 1.5s ease infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.92)}}
+.loader-text{font-size:15px;font-weight:600;color:var(--text-1);margin-bottom:6px}
+.loader-sub{font-size:12px;color:var(--text-3);font-family:var(--font-mono);margin-bottom:20px}
+.loader-steps{display:inline-flex;flex-direction:column;gap:6px;text-align:left}
+.loader-step{font-size:12px;font-family:var(--font-mono);color:var(--text-4);opacity:0;transform:translateX(-8px);transition:all .35s ease;display:flex;align-items:center;gap:8px}
+.loader-step.active{color:var(--accent);opacity:1;transform:translateX(0)}
+.loader-step.done{color:var(--green);opacity:.7;transform:translateX(0)}
+
+/* ── RESULTS ── */
+.results{display:none}
+.results.visible{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--bg-2);border:1px solid var(--border-1);border-radius:var(--r-xl);padding:24px;margin-bottom:14px;transition:border-color .3s}
+.card:hover{border-color:var(--border-2)}
+.card-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-4);margin-bottom:16px;font-family:var(--font-mono)}
+.card-label .icon{font-size:14px}
+
+/* Risk hero */
+.risk-hero{text-align:center;padding:36px 24px;position:relative;overflow:hidden}
+.risk-hero-glow{position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:400px;height:250px;border-radius:50%;filter:blur(80px);opacity:.12;pointer-events:none}
+.risk-score-ring{position:relative;width:140px;height:140px;margin:0 auto 20px}
+.risk-score-ring svg{width:140px;height:140px;transform:rotate(-90deg)}
+.risk-score-ring .track{fill:none;stroke:var(--border-1);stroke-width:8}
+.risk-score-ring .fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.2s ease,stroke 1.2s ease}
+.risk-score-number{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.risk-score-number .val{font-size:36px;font-weight:800;font-family:var(--font-mono);line-height:1}
+.risk-score-number .of{font-size:11px;color:var(--text-4);margin-top:2px}
+.risk-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 28px;border-radius:99px;font-size:16px;font-weight:700;letter-spacing:.06em;margin-bottom:10px}
+.risk-badge .dot{width:10px;height:10px;border-radius:50%;animation:blink 1.5s ease infinite}
+.risk-badge.safe{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.risk-badge.safe .dot{background:var(--green)}
+.risk-badge.safe .risk-hero-glow{background:var(--green)}
+.risk-badge.caution{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border)}
+.risk-badge.caution .dot{background:var(--yellow)}
+.risk-badge.high{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border);animation:dangerPulse 2s ease infinite}
+.risk-badge.high .dot{background:var(--red)}
+@keyframes dangerPulse{0%,100%{box-shadow:0 0 20px rgba(239,68,68,.08)}50%{box-shadow:0 0 40px rgba(239,68,68,.18)}}
+.risk-summary{font-size:14px;color:var(--text-2);max-width:460px;margin:0 auto}
+
+/* Confidence */
+.confidence-row{display:flex;align-items:center;gap:14px;justify-content:center;margin-top:18px}
+.confidence-bar-bg{width:180px;height:6px;background:var(--bg-4);border-radius:99px;overflow:hidden}
+.confidence-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--purple));transition:width 1s ease;width:0%}
+.confidence-val{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--accent)}
+.confidence-lbl{font-size:11px;color:var(--text-4)}
+
+/* Issues list */
+.issue-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.issue-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:var(--r);font-size:13px;line-height:1.5;transition:background .2s;border:1px solid transparent}
+.issue-item.severity-high{background:var(--red-dim);border-color:rgba(239,68,68,.12)}
+.issue-item.severity-high:hover{background:rgba(239,68,68,.14)}
+.issue-item.severity-medium{background:var(--yellow-dim);border-color:rgba(234,179,8,.12)}
+.issue-item.severity-medium:hover{background:rgba(234,179,8,.14)}
+.issue-item.severity-low{background:var(--cyan-dim);border-color:rgba(6,182,212,.1)}
+.issue-item.severity-low:hover{background:rgba(6,182,212,.12)}
+.issue-item.severity-info{background:var(--accent-dim);border-color:rgba(59,130,246,.1)}
+.issue-icon{flex-shrink:0;font-size:15px;margin-top:1px}
+.issue-body{flex:1}
+.issue-title{font-weight:600;color:var(--text-0);margin-bottom:3px}
+.issue-desc{font-size:12px;color:var(--text-3);line-height:1.5}
+
+/* Explanation */
+.explanation-text{font-size:14px;line-height:1.8;color:var(--text-2)}
+.explanation-text p{margin-bottom:10px}
+.explanation-text p:last-child{margin-bottom:0}
+.explanation-text strong{color:var(--text-0)}
+
+/* Dev mode */
+.mode-toggle{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.toggle-group{display:flex;background:var(--bg-4);border-radius:var(--r);padding:3px;gap:2px}
+.toggle-opt{padding:8px 18px;font-size:12px;font-weight:600;color:var(--text-3);border:none;border-radius:8px;cursor:pointer;transition:all .25s;background:transparent;font-family:var(--font-sans)}
+.toggle-opt.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(59,130,246,.3)}
+.dev-content{display:none;padding:20px;background:var(--bg-1);border:1px solid var(--border-1);border-radius:var(--r);font-family:var(--font-mono);font-size:12px;line-height:1.8;color:var(--text-2);white-space:pre-wrap;overflow-x:auto;max-height:500px;overflow-y:auto}
+.dev-content.visible{display:block}
+
+/* Manual checks */
+.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.check-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg-3);border:1px solid var(--border-1);border-radius:var(--r);font-size:12px;color:var(--text-2);transition:all .2s}
+.check-item:hover{border-color:var(--border-2);color:var(--text-1);background:var(--bg-4)}
+.check-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--accent-dim);border-radius:8px;font-size:14px;flex-shrink:0}
+
+/* ELI5 */
+.eli5-card{background:linear-gradient(135deg,rgba(168,85,247,.06),rgba(59,130,246,.04));border-color:rgba(168,85,247,.15)}
+.eli5-text{font-size:15px;line-height:1.8;color:var(--text-1)}
+
+/* Share card */
+.share-card-container{display:none}
+.share-card-container.visible{display:block}
+.share-card{background:linear-gradient(145deg,#0c1220,#111d33);border:1px solid var(--border-2);border-radius:var(--r-xl);padding:28px;position:relative;overflow:hidden}
+.share-card::before{content:'';position:absolute;top:0;right:0;width:200px;height:200px;background:radial-gradient(circle,rgba(59,130,246,.08) 0%,transparent 70%);pointer-events:none}
+.share-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.share-card-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text-0)}
+.share-card-brand .logo{width:24px;height:24px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:800}
+.share-card-date{font-size:11px;color:var(--text-4);font-family:var(--font-mono)}
+.share-card-risk{text-align:center;padding:24px 0;border-top:1px solid var(--border-1);border-bottom:1px solid var(--border-1);margin-bottom:16px}
+.share-card-score{font-size:48px;font-weight:800;font-family:var(--font-mono);line-height:1}
+.share-card-level{font-size:14px;font-weight:700;letter-spacing:.06em;margin-top:6px}
+.share-card-warnings{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.share-card-warnings li{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.share-card-warnings li .bullet{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.share-card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-1);font-size:11px;color:var(--text-4)}
+.share-btns{display:flex;gap:8px;margin-top:14px}
+.share-btn{padding:9px 18px;font-size:12px;font-weight:600;border:1px solid var(--border-1);border-radius:var(--r);cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-sans)}
+.share-btn-x{background:var(--bg-3);color:var(--text-1)}
+.share-btn-x:hover{background:var(--text-0);color:var(--bg-0);border-color:var(--text-0)}
+.share-btn-copy{background:var(--accent-dim);color:var(--accent);border-color:rgba(59,130,246,.2)}
+.share-btn-copy:hover{background:rgba(59,130,246,.2)}
+
+/* Action row at bottom of results */
+.action-row{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+
+/* Footer */
+.footer{text-align:center;margin-top:48px;padding:20px 0;border-top:1px solid var(--border-1)}
+.footer-text{font-size:11px;color:var(--text-4);font-family:var(--font-mono)}
+.footer-links{display:flex;justify-content:center;gap:16px;margin-top:8px}
+.footer-links a{font-size:11px;color:var(--text-3);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:640px){
+.app{padding:20px 14px 60px}
+.nav{flex-direction:column;gap:10px;align-items:flex-start}
+.header-stats{gap:20px}
+.btn-row{flex-direction:column}
+.btn{width:100%}
+.check-grid{grid-template-columns:1fr}
+.share-btns{flex-direction:column}
+.header h1{font-size:28px}
+.examples{justify-content:center}
+.confidence-row{flex-direction:column;gap:8px}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-1);border-radius:99px}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+
+<div class="app">
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <span class="nav-name">Rug Pull Detector AI</span>
+    <span class="nav-tag">v1.0</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" data-section="scanner">Scanner</button>
+    <button class="nav-link" data-section="about">About</button>
+    <button class="nav-link" data-section="api">API</button>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-status"><span class="status-dot"></span> Engine Online</div>
+  <h1>Smart Contract <span class="gradient">Security Scanner</span></h1>
+  <p>A fast AI security layer that helps users and developers quickly evaluate token contracts before interacting with them.</p>
+  <div class="header-stats">
+    <div class="header-stat">
+      <div class="header-stat-value" id="statScans">24,891</div>
+      <div class="header-stat-label">Scans Today</div>
+    </div>
+    <div class="header-stat">
+      <div class="header-stat-value" id="statThreats">1,247</div>
+      <div class="header-stat-label">Threats Found</div>
+    </div>
+    <div class="header-stat">
+      <div class="header-stat-value" id="statDb">12,400+</div>
+      <div class="header-stat-label">Patterns in DB</div>
+    </div>
+  </div>
+</header>
+
+<!-- INPUT PANEL -->
+<div class="panel" id="inputPanel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Contract Input
+    </div>
+    <span class="panel-badge">Solidity &bull; Address &bull; Bytecode</span>
+  </div>
+  <textarea id="contractInput" placeholder="Paste a token contract address (0x...) or smart contract source code here..." spellcheck="false"></textarea>
+  <div class="input-footer">
+    <span class="char-count" id="charCount">0 chars</span>
+    <span class="input-hint">Ctrl+Enter to scan</span>
+  </div>
+</div>
+
+<!-- BUTTONS -->
+<div class="btn-row">
+  <button class="btn btn-primary" id="analyzeBtn" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    Analyze Risk
+  </button>
+  <button class="btn btn-ghost" id="clearBtn">Clear</button>
+</div>
+
+<!-- EXAMPLES -->
+<div class="examples" id="examples">
+  <button class="example-chip" data-ex="address">Try: Token Address</button>
+  <button class="example-chip" data-ex="honeypot">Try: Honeypot Contract</button>
+  <button class="example-chip" data-ex="safe">Try: Safe ERC-20</button>
+  <button class="example-chip" data-ex="proxy">Try: Proxy Contract</button>
+</div>
+
+<!-- LOADING -->
+<div class="loader" id="loader">
+  <div class="scanner">
+    <div class="scanner-ring"></div>
+    <div class="scanner-ring"></div>
+    <div class="scanner-ring"></div>
+    <div class="scanner-core">&#x1F6E1;</div>
+  </div>
+  <div class="loader-text">Scanning Contract...</div>
+  <div class="loader-sub" id="loaderSub">Initializing analysis engine</div>
+  <div class="loader-steps" id="loaderSteps">
+    <div class="loader-step" data-i="0">&#9675; Decompiling contract bytecode</div>
+    <div class="loader-step" data-i="1">&#9675; Mapping function selectors</div>
+    <div class="loader-step" data-i="2">&#9675; Detecting owner privileges</div>
+    <div class="loader-step" data-i="3">&#9675; Scanning for fee mechanisms</div>
+    <div class="loader-step" data-i="4">&#9675; Analyzing proxy &amp; upgrade risk</div>
+    <div class="loader-step" data-i="5">&#9675; Computing risk score</div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+
+  <!-- Risk Dashboard -->
+  <div class="card risk-hero" id="riskCard">
+    <div class="risk-hero-glow" id="riskGlow"></div>
+    <div class="card-label"><span class="icon">&#x26A0;&#xFE0F;</span> Risk Assessment</div>
+    <div class="risk-score-ring" id="scoreRing">
+      <svg viewBox="0 0 140 140">
+        <circle class="track" cx="70" cy="70" r="60"/>
+        <circle class="fill" id="scoreFill" cx="70" cy="70" r="60" stroke-dasharray="377" stroke-dashoffset="377"/>
+      </svg>
+      <div class="risk-score-number">
+        <span class="val" id="scoreVal">0</span>
+        <span class="of">/ 100</span>
+      </div>
+    </div>
+    <div class="risk-badge" id="riskBadge"><span class="dot"></span><span id="riskText">—</span></div>
+    <p class="risk-summary" id="riskSummary"></p>
+    <div class="confidence-row">
+      <span class="confidence-lbl">Confidence</span>
+      <div class="confidence-bar-bg"><div class="confidence-bar-fill" id="confBar"></div></div>
+      <span class="confidence-val" id="confVal">—</span>
+    </div>
+  </div>
+
+  <!-- Detected Red Flags -->
+  <div class="card" id="issuesCard">
+    <div class="card-label"><span class="icon">&#x1F6A8;</span> Detected Red Flags <span id="issueCount" style="margin-left:auto;font-size:11px;color:var(--text-4)"></span></div>
+    <ul class="issue-list" id="issueList"></ul>
+  </div>
+
+  <!-- Explanation -->
+  <div class="card" id="explainCard">
+    <div class="card-label"><span class="icon">&#x1F4AC;</span> Security Assessment</div>
+    <div class="explanation-text" id="explainText"></div>
+    <button class="btn btn-accent" id="eli5Btn" style="margin-top:16px">&#x1F9D2; Explain Like I'm 5</button>
+    <div class="eli5-card card" id="eli5Card" style="display:none;margin-top:14px">
+      <div class="card-label"><span class="icon">&#x1F9D2;</span> Simple Explanation</div>
+      <div class="eli5-text" id="eli5Text"></div>
+    </div>
+  </div>
+
+  <!-- Developer Mode -->
+  <div class="card" id="devCard">
+    <div class="mode-toggle">
+      <div class="card-label" style="margin-bottom:0"><span class="icon">&#x1F4BB;</span> Analysis Mode</div>
+      <div class="toggle-group" id="modeToggle">
+        <button class="toggle-opt active" data-mode="user">User</button>
+        <button class="toggle-opt" data-mode="dev">Developer</button>
+      </div>
+    </div>
+    <div id="userContent" class="explanation-text"></div>
+    <div class="dev-content" id="devContent"></div>
+  </div>
+
+  <!-- Manual Checks -->
+  <div class="card" id="checksCard">
+    <div class="card-label"><span class="icon">&#x1F4CB;</span> Recommended Checks</div>
+    <div class="check-grid" id="checkGrid"></div>
+  </div>
+
+  <!-- Share Card -->
+  <div class="share-card-container" id="shareContainer">
+    <div class="card" style="padding:0;overflow:visible;background:transparent;border:none">
+      <div class="card-label" style="padding:0 4px;margin-bottom:10px"><span class="icon">&#x1F4E3;</span> Token Safety Report — Share This</div>
+      <div class="share-card" id="shareCard">
+        <div class="share-card-header">
+          <div class="share-card-brand"><div class="logo">R</div> Rug Pull Detector AI</div>
+          <div class="share-card-date" id="shareDate"></div>
+        </div>
+        <div class="share-card-risk">
+          <div class="share-card-score" id="shareScore">0</div>
+          <div class="share-card-level" id="shareLevel">—</div>
+        </div>
+        <ul class="share-card-warnings" id="shareWarnings"></ul>
+        <div class="share-card-footer">
+          <span>rugpulldetector.ai</span>
+          <span id="shareHash"></span>
+        </div>
+      </div>
+      <div class="share-btns">
+        <button class="share-btn share-btn-x" id="shareXBtn">&#x1D54F; Share on X</button>
+        <button class="share-btn share-btn-copy" id="shareCopyBtn">&#x1F4CB; Copy Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-row">
+    <button class="btn btn-ghost" id="newScanBtn">&#x21BB; New Scan</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer" id="footer" style="display:none">
+  <div class="footer-text">Rug Pull Detector AI &mdash; For educational and research purposes. Always DYOR.</div>
+  <div class="footer-links">
+    <a href="#">Documentation</a>
+    <a href="#">API Access</a>
+    <a href="#">GitHub</a>
+  </div>
+</footer>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
